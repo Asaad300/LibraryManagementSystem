@@ -142,27 +142,27 @@ public class AppDbContext : DbContext
         mb.Entity<Member>().HasData(
             new Member
             {
-                MemberId=1, SeatNumber="EB25210106039", Name="Kazim Hussain",
+                MemberId=1, SeatNumber="000", Name="name1",
                 Password=h, Role="Admin",
-                Email="kazim.hussain@gmail.com", Phone="0315-4672208", CreatedAt=dt
+                Email="////", Phone="[[[[[[", CreatedAt=dt
             },
             new Member
             {
-                MemberId=2, SeatNumber="EB25210106047", Name="Masab Suhaib",
+                MemberId=2, SeatNumber="0000", Name="nameb",
                 Password=h, Role="Student",
-                Email="masab.suhaib@gmail.com",  Phone="0317-0276184", CreatedAt=dt
+                Email="@gmail.com",  Phone="031", CreatedAt=dt
             },
             new Member
             {
-                MemberId=3, SeatNumber="EB25210106019", Name="Asad Aftab Ahmed",
+                MemberId=3, SeatNumber="090000", Name="named",
                 Password=h, Role="Student",
-                Email="asad.aftab@hotmail.com",  Phone="0349-3385140", CreatedAt=dt
+                Email="0",  Phone="40", CreatedAt=dt
             },
             new Member
             {
-                MemberId=4, SeatNumber="EB25210106094", Name="Muhammad Usman Asad",
+                MemberId=4, SeatNumber="00000", Name="namead",
                 Password=h, Role="Student",
-                Email="usman.asad@gmail.com",    Phone="0336-3670631", CreatedAt=dt
+                Email="0",    Phone="0", CreatedAt=dt
             }
         );
     }
