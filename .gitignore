@@ -1,0 +1,56 @@
+## .NET / ASP.NET Core
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+
+## Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+build/
+bld/
+[Bb]in/
+[Oo]bj/
+
+## NuGet
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+!packages/repositories.config
+*.lock.json
+
+## Publish output
+publish/
+PublishProfiles/
+
+## Rider
+.idea/
+*.sln.iml
+
+## VS Code
+.vscode/
+
+## OS
+Thumbs.db
+.DS_Store
+desktop.ini
+
+## Logs
+*.log
+logs/
+
+## Secrets / environment overrides
+appsettings.*.json
+!appsettings.Development.json
+
+## EF Core migrations backup
+*.bak
+
+## PowerPoint / Office temp files
+~$*

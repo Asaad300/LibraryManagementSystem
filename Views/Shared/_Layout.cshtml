@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - UBIT Library</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+@{
+    var role = Context.Session.GetString("MemberRole") ?? "Student";
+    bool isAdmin = role == "Admin";
+}
+<div class="app-container">
+
+    <!-- ── Sidebar ──────────────────────────────────────────────────────── -->
+    <nav class="sidebar">
+        <div class="logo">
+            <img src="~/images/logo.png" alt="UBIT Logo" style="height:45px;width:auto;object-fit:contain;" />
+            <span style="font-size:1.2rem;">UBIT Library</span>
+        </div>
+
+        @if (isAdmin)
+        {
+            <!-- ADMIN NAV -->
+            <ul class="nav-links">
+                <li class="@(ViewData["ActivePage"]?.ToString()=="Dashboard"   ? "active" : "")">
+                    <a asp-controller="Home"        asp-action="Index"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+                </li>
+                <li class="@(ViewData["ActivePage"]?.ToString()=="Books"       ? "active" : "")">
+                    <a asp-controller="Books"       asp-action="Index"><i class="fa-solid fa-book"></i> Books</a>
+                </li>
+                <li class="@(ViewData["ActivePage"]?.ToString()=="Members"     ? "active" : "")">
+                    <a asp-controller="Members"     asp-action="Index"><i class="fa-solid fa-users"></i> Members</a>
+                </li>
+                <li class="@(ViewData["ActivePage"]?.ToString()=="Circulation" ? "active" : "")">
+                    <a asp-controller="Circulation" asp-action="Index"><i class="fa-solid fa-right-left"></i> Circulation</a>
+                </li>
+                <li class="@(ViewData["ActivePage"]?.ToString()=="IssuedBooks" ? "active" : "")">
+                    <a asp-controller="IssuedBooks" asp-action="Index"><i class="fa-solid fa-book-open-reader"></i> Issued Books</a>
+                </li>
+                <li class="@(ViewData["ActivePage"]?.ToString()=="Reservations"? "active" : "")">
+                    <a asp-controller="Reservation" asp-action="Pending"><i class="fa-solid fa-bookmark"></i> Reservations</a>
+                </li>
+            </ul>
+            <div class="sidebar-role-badge admin-badge">
+                <i class="fa-solid fa-shield-halved"></i> Administrator
+            </div>
+        }
+        else
+        {
+            <!-- STUDENT NAV -->
+            <ul class="nav-links">
+                <li class="@(ViewData["ActivePage"]?.ToString()=="StudentDashboard" ? "active" : "")">
+                    <a asp-controller="Student" asp-action="Index"><i class="fa-solid fa-house"></i> Dashboard</a>
+                </li>
+                <li class="@(ViewData["ActivePage"]?.ToString()=="StudentBooks"     ? "active" : "")">
+                    <a asp-controller="Student" asp-action="Books"><i class="fa-solid fa-book"></i> Browse Books</a>
+                </li>
+                <li class="@(ViewData["ActivePage"]?.ToString()=="StudentHistory"   ? "active" : "")">
+                    <a asp-controller="Student" asp-action="History"><i class="fa-solid fa-clock-rotate-left"></i> My History</a>
+                </li>
+                <li class="@(ViewData["ActivePage"]?.ToString()=="StudentReservations"? "active" : "")">
+                    <a asp-controller="Student" asp-action="Reservations"><i class="fa-solid fa-bookmark"></i> My Reservations</a>
+                </li>
+                <li class="@(ViewData["ActivePage"]?.ToString()=="StudentProfile"   ? "active" : "")">
+                    <a asp-controller="Student" asp-action="Profile"><i class="fa-solid fa-circle-user"></i> My Profile</a>
+                </li>
+            </ul>
+            <div class="sidebar-role-badge student-badge">
+                <i class="fa-solid fa-graduation-cap"></i> Student
+            </div>
+        }
+    </nav>
+
+    <!-- ── Main Content ──────────────────────────────────────────────────── -->
+    <main class="main-content">
+        <header>
+            <h1>@ViewData["Title"]</h1>
+            <div class="header-right">
+                <span class="username-label">@Context.Session.GetString("MemberName")</span>
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name=@Uri.EscapeDataString(Context.Session.GetString("MemberName") ?? "U")&background=8a151b&color=fff" alt="Profile" />
+                </div>
+                <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline;">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn-logout" title="Logout">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success"><i class="fa-solid fa-circle-check"></i> @TempData["Success"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger"><i class="fa-solid fa-circle-xmark"></i> @TempData["Error"]</div>
+        }
+
+        @RenderBody()
+    </main>
+</div>
+
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

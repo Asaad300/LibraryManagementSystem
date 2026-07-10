@@ -1,0 +1,227 @@
+@model BooksListViewModel
+@{
+    ViewData["Title"]      = "Books";
+    ViewData["ActivePage"] = "Books";
+
+    string SortLink(string col)
+    {
+        string newOrder = (Model.SortBy.Equals(col, StringComparison.OrdinalIgnoreCase) && Model.Order == "asc")
+                          ? "desc" : "asc";
+        return $"/Books?search={Uri.EscapeDataString(Model.Search)}&sortBy={col}&order={newOrder}";
+    }
+
+    string SortIcon(string col)
+    {
+        if (!Model.SortBy.Equals(col, StringComparison.OrdinalIgnoreCase)) return "fa-sort";
+        return Model.Order == "asc" ? "fa-sort-up" : "fa-sort-down";
+    }
+}
+
+<!-- ── Toolbar ──────────────────────────────────────────────────────────── -->
+<div class="view-header">
+    <h2>Book Catalogue</h2>
+    <form method="get" action="/Books" class="search-box">
+        <input type="text" name="search" value="@Model.Search"
+               placeholder="Search title, author, genre, ISBN…" />
+        <input type="hidden" name="sortBy" value="@Model.SortBy" />
+        <input type="hidden" name="order"  value="@Model.Order" />
+        <button type="submit" class="btn btn-secondary">
+            <i class="fa-solid fa-magnifying-glass"></i> Search
+        </button>
+    </form>
+    <button class="btn btn-primary" onclick="openAddBookModal()">
+        <i class="fa-solid fa-plus"></i> Add Book
+    </button>
+</div>
+
+<!-- ── Table ────────────────────────────────────────────────────────────── -->
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th><a href="@SortLink("BookName")"       style="color:inherit;text-decoration:none;">Title <i class="fa-solid @SortIcon("BookName")"></i></a></th>
+                <th><a href="@SortLink("Author")"         style="color:inherit;text-decoration:none;">Author <i class="fa-solid @SortIcon("Author")"></i></a></th>
+                <th><a href="@SortLink("Category")"       style="color:inherit;text-decoration:none;">Category <i class="fa-solid @SortIcon("Category")"></i></a></th>
+                <th><a href="@SortLink("Genre")"          style="color:inherit;text-decoration:none;">Genre <i class="fa-solid @SortIcon("Genre")"></i></a></th>
+                <th>ISBN</th>
+                <th><a href="@SortLink("TotalCopies")"     style="color:inherit;text-decoration:none;">Total <i class="fa-solid @SortIcon("TotalCopies")"></i></a></th>
+                <th><a href="@SortLink("RemainingCopies")" style="color:inherit;text-decoration:none;">Available <i class="fa-solid @SortIcon("RemainingCopies")"></i></a></th>
+                <th>Last Issued To</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Books.Any())
+            {
+                <tr>
+                    <td colspan="9" style="text-align:center; color:var(--text-muted); padding:2rem;">
+                        No books found.
+                    </td>
+                </tr>
+            }
+            @foreach (var b in Model.Books)
+            {
+                <tr>
+                    <td><strong>@b.BookName</strong></td>
+                    <td>@b.Author</td>
+                    <td>@(b.Category ?? "—")</td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(b.Genre))
+                        {
+                            <span class="genre-badge">@b.Genre</span>
+                        }
+                        else
+                        {
+                            <span>—</span>
+                        }
+                    </td>
+                    <td>@(b.ISBN ?? "—")</td>
+                    <td>@b.TotalCopies</td>
+                    <td>
+                        <strong style="color:@(b.RemainingCopies > 0 ? "var(--secondary)" : "var(--danger)")">
+                            @b.RemainingCopies
+                        </strong>
+                    </td>
+                    <td style="font-size:0.85rem; color:var(--text-muted);">
+                        @(b.LastIssuedTo ?? "—")
+                    </td>
+                    <td class="action-btns">
+                        <button class="btn btn-sm btn-edit"
+                                onclick="loadBookForEdit(@b.BookId)"
+                                title="Edit">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <form asp-action="Delete" asp-route-id="@b.BookId" method="post"
+                              onsubmit="return confirm('Delete this book? This cannot be undone.');"
+                              style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-delete" title="Delete">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- ── Add / Edit Modal ─────────────────────────────────────────────────── -->
+<div id="book-modal" class="modal">
+    <div class="modal-content" style="max-width:560px;">
+        <div class="modal-header">
+            <h2 id="book-modal-title">Add New Book</h2>
+            <span class="close" onclick="closeModal('book-modal')">&times;</span>
+        </div>
+        <form asp-action="Save" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="book-id" name="BookId" value="0" />
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 1.25rem;">
+                <div class="form-group" style="grid-column:1/-1;">
+                    <label>Title <span style="color:var(--danger)">*</span></label>
+                    <input type="text" id="book-title" name="BookName" required maxlength="300"
+                           placeholder="e.g. Clean Code" />
+                </div>
+                <div class="form-group" style="grid-column:1/-1;">
+                    <label>Author <span style="color:var(--danger)">*</span></label>
+                    <input type="text" id="book-author" name="Author" required maxlength="200"
+                           placeholder="e.g. Robert C. Martin" />
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <input type="text" id="book-category" name="Category" maxlength="100"
+                           placeholder="e.g. Technology" />
+                </div>
+                <div class="form-group">
+                    <label>Genre</label>
+                    <select id="book-genre" name="Genre">
+                        <option value="">— Select genre —</option>
+                        <option>Fiction</option>
+                        <option>Mystery</option>
+                        <option>Horror</option>
+                        <option>Thriller</option>
+                        <option>Romance</option>
+                        <option>Fantasy</option>
+                        <option>Science Fiction</option>
+                        <option>Adventure</option>
+                        <option>Biography</option>
+                        <option>History</option>
+                        <option>Philosophy</option>
+                        <option>Self Help</option>
+                        <option>Business</option>
+                        <option>Programming</option>
+                        <option>Computer Science</option>
+                        <option>Artificial Intelligence</option>
+                        <option>Data Science</option>
+                        <option>Mathematics</option>
+                        <option>Psychology</option>
+                        <option>Crime</option>
+                        <option>Dystopian</option>
+                        <option>Political Satire</option>
+                        <option>Children's Literature</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>ISBN</label>
+                    <input type="text" id="book-isbn" name="ISBN" maxlength="30"
+                           placeholder="e.g. 978-0132350884" />
+                </div>
+                <div class="form-group">
+                    <label>Total Copies <span style="color:var(--danger)">*</span></label>
+                    <input type="number" id="book-qty" name="TotalCopies" min="1" required
+                           placeholder="e.g. 5" />
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100" style="margin-top:.25rem;">
+                <i class="fa-solid fa-floppy-disk"></i> Save Book
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function openAddBookModal() {
+    document.getElementById('book-id').value       = '0';
+    document.getElementById('book-title').value    = '';
+    document.getElementById('book-author').value   = '';
+    document.getElementById('book-category').value = '';
+    document.getElementById('book-genre').value    = '';
+    document.getElementById('book-isbn').value     = '';
+    document.getElementById('book-qty').value      = '';
+    document.getElementById('book-modal-title').textContent = 'Add New Book';
+    openModal('book-modal');
+}
+
+async function loadBookForEdit(id) {
+    const res = await fetch(`/Books/GetBook/${id}`);
+    if (!res.ok) { alert('Could not load book data.'); return; }
+    const book = await res.json();
+
+    document.getElementById('book-id').value       = book.bookId;
+    document.getElementById('book-title').value    = book.bookName    ?? '';
+    document.getElementById('book-author').value   = book.author      ?? '';
+    document.getElementById('book-category').value = book.category    ?? '';
+    document.getElementById('book-isbn').value     = book.isbn        ?? '';
+    document.getElementById('book-qty').value      = book.totalCopies;
+    document.getElementById('book-modal-title').textContent = 'Edit Book';
+
+    // Set genre dropdown — add option if not in list
+    const genreSelect = document.getElementById('book-genre');
+    const genre = book.genre ?? '';
+    let found = false;
+    for (let i = 0; i < genreSelect.options.length; i++) {
+        if (genreSelect.options[i].value === genre) { genreSelect.selectedIndex = i; found = true; break; }
+    }
+    if (!found && genre) {
+        const opt = new Option(genre, genre, true, true);
+        genreSelect.add(opt);
+    }
+    if (!genre) genreSelect.selectedIndex = 0;
+
+    openModal('book-modal');
+}
+</script>
+}

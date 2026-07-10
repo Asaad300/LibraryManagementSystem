@@ -1,0 +1,15 @@
+@{
+    ViewData["Title"] = "Error";
+    Layout = "_Layout";
+}
+
+<div style="text-align:center; padding:4rem;">
+    <i class="fa-solid fa-triangle-exclamation" style="font-size:3rem; color:var(--danger);"></i>
+    <h2 style="margin-top:1rem;">Something went wrong</h2>
+    <p style="color:var(--text-muted); margin-top:0.5rem;">
+        An unexpected error occurred. Please try again or contact the administrator.
+    </p>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary" style="margin-top:1.5rem;">
+        <i class="fa-solid fa-house"></i> Back to Dashboard
+    </a>
+</div>

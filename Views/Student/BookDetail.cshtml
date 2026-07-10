@@ -1,0 +1,89 @@
+@model Book
+@{
+    ViewData["Title"]      = Model.BookName;
+    ViewData["ActivePage"] = "StudentBooks";
+    bool hasActiveIssue   = (bool)(ViewBag.HasActiveIssue  ?? false);
+    bool alreadyReserved  = (bool)(ViewBag.AlreadyReserved ?? false);
+}
+
+<div style="margin-bottom:1rem;">
+    <a asp-controller="Student" asp-action="Books" class="btn btn-sm btn-secondary">
+        <i class="fa-solid fa-arrow-left"></i> Back to Catalogue
+    </a>
+</div>
+
+<div class="book-detail-card">
+    <h2>@Model.BookName</h2>
+    <p style="color:var(--text-muted);margin-bottom:1rem;">by <strong>@Model.Author</strong></p>
+
+    <div class="book-meta">
+        @if (!string.IsNullOrEmpty(Model.Category))
+        { <span><i class="fa-solid fa-tag"></i> @Model.Category</span> }
+        @if (!string.IsNullOrEmpty(Model.Genre))
+        { <span><i class="fa-solid fa-masks-theater"></i> @Model.Genre</span> }
+        @if (!string.IsNullOrEmpty(Model.ISBN))
+        { <span><i class="fa-solid fa-barcode"></i> @Model.ISBN</span> }
+    </div>
+
+    <div style="display:flex;gap:2rem;margin-bottom:2rem;">
+        <div>
+            <div style="font-size:.8rem;color:var(--text-muted);margin-bottom:.25rem;">TOTAL COPIES</div>
+            <div style="font-size:1.4rem;font-weight:700;">@Model.TotalCopies</div>
+        </div>
+        <div>
+            <div style="font-size:.8rem;color:var(--text-muted);margin-bottom:.25rem;">AVAILABLE</div>
+            <div style="font-size:1.4rem;font-weight:700;color:@(Model.RemainingCopies > 0 ? "var(--secondary)" : "var(--danger)")">
+                @Model.RemainingCopies
+            </div>
+        </div>
+        <div>
+            <div style="font-size:.8rem;color:var(--text-muted);margin-bottom:.25rem;">ISSUED</div>
+            <div style="font-size:1.4rem;font-weight:700;">@Model.IssuedCopies</div>
+        </div>
+    </div>
+
+    @if (Model.RemainingCopies > 0)
+    {
+        @if (hasActiveIssue)
+        {
+            <div class="alert alert-danger" style="margin-bottom:1rem;">
+                <i class="fa-solid fa-circle-info"></i>
+                You already have a borrowed book. Return it before borrowing another.
+            </div>
+        }
+        else
+        {
+            <form asp-controller="Student" asp-action="Borrow" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="bookId" value="@Model.BookId" />
+                <button type="submit" class="btn btn-primary"
+                        onclick="return confirm('Borrow &quot;@Model.BookName&quot;? It must be returned within 14 days.');">
+                    <i class="fa-solid fa-circle-arrow-right"></i> Borrow This Book
+                </button>
+            </form>
+        }
+    }
+    else
+    {
+        <div class="alert alert-danger" style="margin-bottom:1rem;">
+            <i class="fa-solid fa-circle-xmark"></i> No copies currently available.
+        </div>
+
+        @if (alreadyReserved)
+        {
+            <button class="btn btn-secondary" disabled>
+                <i class="fa-solid fa-bookmark"></i> Already Reserved
+            </button>
+        }
+        else
+        {
+            <form asp-controller="Reservation" asp-action="Reserve" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="bookId" value="@Model.BookId" />
+                <button type="submit" class="btn btn-secondary">
+                    <i class="fa-solid fa-bookmark"></i> Reserve This Book
+                </button>
+            </form>
+        }
+    }
+</div>

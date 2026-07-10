@@ -1,0 +1,76 @@
+@model IssuedBooksViewModel
+@{
+    ViewData["Title"]      = "Issued Books";
+    ViewData["ActivePage"] = "IssuedBooks";
+
+    string SortLink(string col)
+    {
+        // default order for issued-books is desc; clicking same col again toggles
+        string current = ViewContext.HttpContext.Request.Query["order"].FirstOrDefault() ?? "desc";
+        string newOrder = (ViewContext.HttpContext.Request.Query["sortBy"].FirstOrDefault() ?? "IssueDate")
+                          .Equals(col, StringComparison.OrdinalIgnoreCase) && current == "asc"
+                          ? "desc" : "asc";
+        return $"/IssuedBooks?search={Uri.EscapeDataString(Model.Search)}&sortBy={col}&order={newOrder}";
+    }
+
+    string currentSortBy = ViewContext.HttpContext.Request.Query["sortBy"].FirstOrDefault() ?? "IssueDate";
+    string currentOrder  = ViewContext.HttpContext.Request.Query["order"].FirstOrDefault()  ?? "desc";
+
+    string SortIcon(string col)
+    {
+        if (!currentSortBy.Equals(col, StringComparison.OrdinalIgnoreCase)) return "fa-sort";
+        return currentOrder == "asc" ? "fa-sort-up" : "fa-sort-down";
+    }
+}
+
+<!-- ── Toolbar ──────────────────────────────────────────────────────────── -->
+<div class="view-header">
+    <h2>Issued Books Log</h2>
+    <form method="get" action="/IssuedBooks" class="search-box">
+        <input type="text" name="search" value="@Model.Search" placeholder="Search book or member…" />
+        <button type="submit" class="btn btn-secondary">
+            <i class="fa-solid fa-magnifying-glass"></i> Search
+        </button>
+    </form>
+</div>
+
+<!-- ── Table ────────────────────────────────────────────────────────────── -->
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th><a href="@SortLink("BookTitle")"  style="color:inherit;text-decoration:none;">Book Title <i class="fa-solid @SortIcon("BookTitle")"></i></a></th>
+                <th><a href="@SortLink("MemberName")" style="color:inherit;text-decoration:none;">Member <i class="fa-solid @SortIcon("MemberName")"></i></a></th>
+                <th>Seat No</th>
+                <th><a href="@SortLink("IssueDate")"  style="color:inherit;text-decoration:none;">Issue Date <i class="fa-solid @SortIcon("IssueDate")"></i></a></th>
+                <th><a href="@SortLink("Status")"     style="color:inherit;text-decoration:none;">Status <i class="fa-solid @SortIcon("Status")"></i></a></th>
+                <th>Return Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Rows.Any())
+            {
+                <tr>
+                    <td colspan="6" style="text-align:center; color:var(--text-muted); padding:2rem;">
+                        No issued books found.
+                    </td>
+                </tr>
+            }
+            @foreach (var r in Model.Rows)
+            {
+                <tr>
+                    <td><strong>@r.BookTitle</strong></td>
+                    <td>@r.MemberName</td>
+                    <td>@r.SeatNumber</td>
+                    <td>@r.IssueDate.ToString("M/d/yyyy")</td>
+                    <td>
+                        <span class="status-badge @(r.IsReturned ? "status-returned" : "status-issued")">
+                            @(r.IsReturned ? "Returned" : "Issued")
+                        </span>
+                    </td>
+                    <td>@(r.ReturnDate.HasValue ? r.ReturnDate.Value.ToString("M/d/yyyy") : "—")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

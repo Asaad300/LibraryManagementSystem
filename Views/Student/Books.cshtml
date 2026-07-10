@@ -1,0 +1,77 @@
+@model BooksListViewModel
+@{
+    ViewData["Title"]      = "Browse Books";
+    ViewData["ActivePage"] = "StudentBooks";
+
+    string SortLink(string col)
+    {
+        string newOrder = (Model.SortBy.Equals(col, StringComparison.OrdinalIgnoreCase) && Model.Order == "asc") ? "desc" : "asc";
+        return $"/Student/Books?search={Uri.EscapeDataString(Model.Search)}&sortBy={col}&order={newOrder}";
+    }
+    string SortIcon(string col)
+    {
+        if (!Model.SortBy.Equals(col, StringComparison.OrdinalIgnoreCase)) return "fa-sort";
+        return Model.Order == "asc" ? "fa-sort-up" : "fa-sort-down";
+    }
+}
+
+<div class="view-header">
+    <h2>Book Catalogue</h2>
+    <form method="get" action="/Student/Books" class="search-box">
+        <input type="text" name="search" value="@Model.Search"
+               placeholder="Search title, author, genre, category…" />
+        <input type="hidden" name="sortBy" value="@Model.SortBy" />
+        <input type="hidden" name="order"  value="@Model.Order" />
+        <button type="submit" class="btn btn-secondary">
+            <i class="fa-solid fa-magnifying-glass"></i> Search
+        </button>
+    </form>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th><a href="@SortLink("BookName")"      style="color:inherit;text-decoration:none;">Title <i class="fa-solid @SortIcon("BookName")"></i></a></th>
+                <th><a href="@SortLink("Author")"        style="color:inherit;text-decoration:none;">Author <i class="fa-solid @SortIcon("Author")"></i></a></th>
+                <th><a href="@SortLink("Category")"      style="color:inherit;text-decoration:none;">Category <i class="fa-solid @SortIcon("Category")"></i></a></th>
+                <th><a href="@SortLink("Genre")"         style="color:inherit;text-decoration:none;">Genre <i class="fa-solid @SortIcon("Genre")"></i></a></th>
+                <th><a href="@SortLink("RemainingCopies")" style="color:inherit;text-decoration:none;">Available <i class="fa-solid @SortIcon("RemainingCopies")"></i></a></th>
+                <th>Total</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Books.Any())
+            {
+                <tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:2rem;">No books found.</td></tr>
+            }
+            @foreach (var b in Model.Books)
+            {
+                <tr>
+                    <td>
+                        <a asp-controller="Student" asp-action="BookDetail" asp-route-id="@b.BookId"
+                           style="color:var(--primary);font-weight:600;text-decoration:none;">
+                            @b.BookName
+                        </a>
+                    </td>
+                    <td>@b.Author</td>
+                    <td>@(b.Category ?? "—")</td>
+                    <td>@(b.Genre ?? "—")</td>
+                    <td>
+                        <strong style="color:@(b.RemainingCopies > 0 ? "var(--secondary)" : "var(--danger)")">
+                            @b.RemainingCopies
+                        </strong>
+                    </td>
+                    <td>@b.TotalCopies</td>
+                    <td>
+                        <a asp-controller="Student" asp-action="BookDetail" asp-route-id="@b.BookId"
+                           class="btn btn-sm btn-primary">
+                            <i class="fa-solid fa-eye"></i> View
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

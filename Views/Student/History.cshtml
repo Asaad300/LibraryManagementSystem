@@ -1,0 +1,94 @@
+@model IssuedBooksViewModel
+@{
+    ViewData["Title"]      = "My History";
+    ViewData["ActivePage"] = "StudentHistory";
+
+    string SortLink(string col)
+    {
+        string current = ViewContext.HttpContext.Request.Query["order"].FirstOrDefault() ?? "desc";
+        string newOrder = (ViewContext.HttpContext.Request.Query["sortBy"].FirstOrDefault() ?? "IssueDate")
+                          .Equals(col, StringComparison.OrdinalIgnoreCase) && current == "asc"
+                          ? "desc" : "asc";
+        return $"/Student/History?search={Uri.EscapeDataString(Model.Search)}&sortBy={col}&order={newOrder}";
+    }
+
+    string currentSortBy = ViewContext.HttpContext.Request.Query["sortBy"].FirstOrDefault() ?? "IssueDate";
+    string currentOrder  = ViewContext.HttpContext.Request.Query["order"].FirstOrDefault()  ?? "desc";
+
+    string SortIcon(string col)
+    {
+        if (!currentSortBy.Equals(col, StringComparison.OrdinalIgnoreCase)) return "fa-sort";
+        return currentOrder == "asc" ? "fa-sort-up" : "fa-sort-down";
+    }
+}
+
+<div class="view-header">
+    <h2>Borrowing History</h2>
+    <form method="get" action="/Student/History" class="search-box">
+        <input type="text" name="search" value="@Model.Search" placeholder="Search book, author, genre…" />
+        <input type="hidden" name="sortBy" value="@currentSortBy" />
+        <input type="hidden" name="order"  value="@currentOrder" />
+        <button type="submit" class="btn btn-secondary">
+            <i class="fa-solid fa-magnifying-glass"></i> Search
+        </button>
+    </form>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th><a href="@SortLink("BookTitle")"  style="color:inherit;text-decoration:none;">Book Title <i class="fa-solid @SortIcon("BookTitle")"></i></a></th>
+                <th><a href="@SortLink("IssueDate")"  style="color:inherit;text-decoration:none;">Issue Date <i class="fa-solid @SortIcon("IssueDate")"></i></a></th>
+                <th><a href="@SortLink("DueDate")"    style="color:inherit;text-decoration:none;">Due Date <i class="fa-solid @SortIcon("DueDate")"></i></a></th>
+                <th>Return Date</th>
+                <th><a href="@SortLink("Status")"     style="color:inherit;text-decoration:none;">Status <i class="fa-solid @SortIcon("Status")"></i></a></th>
+                <th>Late Fine</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Rows.Any())
+            {
+                <tr>
+                    <td colspan="6" style="text-align:center; color:var(--text-muted); padding:2rem;">
+                        No history records found.
+                    </td>
+                </tr>
+            }
+            @foreach (var r in Model.Rows)
+            {
+                bool isOverdue = r.IsOverdue;
+                <tr>
+                    <td><strong>@r.BookTitle</strong></td>
+                    <td>@r.IssueDate.ToString("MMM d, yyyy")</td>
+                    <td>@(r.DueDate.HasValue ? r.DueDate.Value.ToString("MMM d, yyyy") : "—")</td>
+                    <td>@(r.IsReturned && r.ReturnDate.HasValue ? r.ReturnDate.Value.ToString("MMM d, yyyy") : "—")</td>
+                    <td>
+                        @if (r.IsReturned)
+                        {
+                            <span class="status-badge status-returned">Returned</span>
+                        }
+                        else if (isOverdue)
+                        {
+                            <span class="badge-overdue">OVERDUE</span>
+                        }
+                        else
+                        {
+                            <span class="status-badge status-issued">Issued</span>
+                        }
+                    </td>
+                    <td>
+                        @if (r.LateFine > 0)
+                        {
+                            <span class="badge-fine">PKR @r.LateFine.ToString("0.00")</span>
+                        }
+                        else
+                        {
+                            <span>—</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

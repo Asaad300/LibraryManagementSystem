@@ -1,0 +1,72 @@
+@model IEnumerable<ReservationViewModel>
+@{
+    ViewData["Title"]      = "My Reservations";
+    ViewData["ActivePage"] = "StudentReservations";
+}
+
+<div class="view-header">
+    <h2>My Reservations</h2>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Book Title</th>
+                <th>Genre</th>
+                <th>Reserved Date</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="5" style="text-align:center; color:var(--text-muted); padding:2rem;">
+                        You have not reserved any books yet.
+                    </td>
+                </tr>
+            }
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td><strong>@r.BookTitle</strong></td>
+                    <td>@(r.Genre ?? "—")</td>
+                    <td>@r.ReservedAt.ToString("MMM d, yyyy h:mm tt")</td>
+                    <td>
+                        @if (r.Status == "Pending")
+                        {
+                            <span class="status-badge status-issued">Pending</span>
+                        }
+                        else if (r.Status == "Fulfilled")
+                        {
+                            <span class="status-badge" style="background-color:rgba(34,197,94,0.1); color:#16a34a;">Fulfilled</span>
+                        }
+                        else
+                        {
+                            <span class="status-badge status-returned">Cancelled</span>
+                        }
+                    </td>
+                    <td>
+                        @if (r.Status == "Pending")
+                        {
+                            <form asp-controller="Student" asp-action="CancelReservation" method="post"
+                                  onsubmit="return confirm('Cancel reservation for &quot;@r.BookTitle&quot;?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="reservationId" value="@r.ReservationId" />
+                                <button type="submit" class="btn btn-sm btn-delete">
+                                    <i class="fa-solid fa-trash"></i> Cancel
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span>—</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

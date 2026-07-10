@@ -1,0 +1,160 @@
+@model MembersListViewModel
+@{
+    ViewData["Title"]      = "Members";
+    ViewData["ActivePage"] = "Members";
+
+    string SortLink(string col)
+    {
+        string newOrder = (Model.SortBy.Equals(col, StringComparison.OrdinalIgnoreCase) && Model.Order == "asc")
+                          ? "desc" : "asc";
+        return $"/Members?search={Uri.EscapeDataString(Model.Search)}&sortBy={col}&order={newOrder}";
+    }
+
+    string SortIcon(string col)
+    {
+        if (!Model.SortBy.Equals(col, StringComparison.OrdinalIgnoreCase)) return "fa-sort";
+        return Model.Order == "asc" ? "fa-sort-up" : "fa-sort-down";
+    }
+}
+
+<!-- ── Toolbar ──────────────────────────────────────────────────────────── -->
+<div class="view-header">
+    <h2>Members</h2>
+    <form method="get" action="/Members" class="search-box">
+        <input type="text" name="search" value="@Model.Search" placeholder="Search name, seat, email…" />
+        <input type="hidden" name="sortBy" value="@Model.SortBy" />
+        <input type="hidden" name="order"  value="@Model.Order" />
+        <button type="submit" class="btn btn-secondary">
+            <i class="fa-solid fa-magnifying-glass"></i> Search
+        </button>
+    </form>
+    <button class="btn btn-primary" onclick="openAddModal()">
+        <i class="fa-solid fa-plus"></i> Add Member
+    </button>
+</div>
+
+<!-- ── Table ────────────────────────────────────────────────────────────── -->
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th><a href="@SortLink("SeatNumber")" style="color:inherit;text-decoration:none;">Seat No <i class="fa-solid @SortIcon("SeatNumber")"></i></a></th>
+                <th><a href="@SortLink("Name")"       style="color:inherit;text-decoration:none;">Name <i class="fa-solid @SortIcon("Name")"></i></a></th>
+                <th><a href="@SortLink("Email")"      style="color:inherit;text-decoration:none;">Email <i class="fa-solid @SortIcon("Email")"></i></a></th>
+                <th>Phone</th>
+                <th><a href="@SortLink("CreatedAt")"  style="color:inherit;text-decoration:none;">Joined <i class="fa-solid @SortIcon("CreatedAt")"></i></a></th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Members.Any())
+            {
+                <tr>
+                    <td colspan="6" style="text-align:center; color:var(--text-muted); padding:2rem;">
+                        No members found.
+                    </td>
+                </tr>
+            }
+            @foreach (var m in Model.Members)
+            {
+                <tr>
+                    <td>@m.SeatNumber</td>
+                    <td><strong>@m.Name</strong></td>
+                    <td>@(m.Email ?? "—")</td>
+                    <td>@(m.Phone ?? "—")</td>
+                    <td>@m.CreatedAt.ToString("MMM d, yyyy")</td>
+                    <td class="action-btns">
+                        <button class="btn btn-sm btn-edit"
+                                onclick="loadMemberForEdit(@m.MemberId)">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <form asp-action="Delete" asp-route-id="@m.MemberId" method="post"
+                              onsubmit="return confirm('Delete this member?');" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-delete">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- ── Add / Edit Modal ─────────────────────────────────────────────────── -->
+<div id="member-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="member-modal-title">Add New Member</h2>
+            <span class="close" onclick="closeModal('member-modal')">&times;</span>
+        </div>
+        <form asp-action="Save" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="member-id" name="MemberId" value="0" />
+
+            <div class="form-group">
+                <label>Seat Number <span style="color:var(--danger)">*</span></label>
+                <input type="text" id="member-seat" name="SeatNumber"
+                       placeholder="e.g. EB25210106039" required maxlength="50" />
+            </div>
+            <div class="form-group">
+                <label>Name <span style="color:var(--danger)">*</span></label>
+                <input type="text" id="member-name" name="Name" required maxlength="150" />
+            </div>
+            <div class="form-group" id="password-group">
+                <label>Password <span id="pwd-required" style="color:var(--danger)">*</span></label>
+                <input type="password" id="member-password" name="Password" maxlength="100"
+                       placeholder="Leave blank to keep existing (edit mode)" />
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="member-email" name="Email" maxlength="200" />
+            </div>
+            <div class="form-group">
+                <label>Phone</label>
+                <input type="text" id="member-phone" name="Phone" maxlength="30" />
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Save Member</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function openModal(id)  { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+function openAddModal() {
+    document.getElementById('member-id').value       = '0';
+    document.getElementById('member-seat').value     = '';
+    document.getElementById('member-name').value     = '';
+    document.getElementById('member-password').value = '';
+    document.getElementById('member-email').value    = '';
+    document.getElementById('member-phone').value    = '';
+    document.getElementById('member-modal-title').textContent = 'Add New Member';
+    document.getElementById('pwd-required').style.display = 'inline';
+    document.getElementById('member-password').placeholder = 'Required';
+    openModal('member-modal');
+}
+
+async function loadMemberForEdit(id) {
+    const res = await fetch(`/Members/GetMember/${id}`);
+    if (!res.ok) { alert('Could not load member data.'); return; }
+    const m = await res.json();
+
+    document.getElementById('member-id').value       = m.memberId;
+    document.getElementById('member-seat').value     = m.seatNumber;
+    document.getElementById('member-name').value     = m.name;
+    document.getElementById('member-password').value = '';
+    document.getElementById('member-email').value    = m.email  ?? '';
+    document.getElementById('member-phone').value    = m.phone  ?? '';
+    document.getElementById('member-modal-title').textContent = 'Edit Member';
+    document.getElementById('pwd-required').style.display = 'none';
+    document.getElementById('member-password').placeholder = 'Leave blank to keep existing';
+
+    openModal('member-modal');
+}
+</script>
+}

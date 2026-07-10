@@ -1,0 +1,65 @@
+@model CirculationViewModel
+@{
+    ViewData["Title"]      = "Circulation";
+    ViewData["ActivePage"] = "Circulation";
+}
+
+<div class="circulation-grid">
+
+    <!-- ── Issue Book ──────────────────────────────────────────────────── -->
+    <div class="card form-card">
+        <h2><i class="fa-solid fa-book-circle-arrow-right" style="color:var(--primary);margin-right:.5rem;"></i>Issue Book</h2>
+        <form asp-action="Issue" method="post">
+            @Html.AntiForgeryToken()
+            <div class="form-group">
+                <label>Select Book</label>
+                <select name="bookId" required>
+                    <option value="">— Select a book —</option>
+                    @foreach (var b in Model.AvailableBooks)
+                    {
+                        <option value="@b.BookId">@b.BookName (@b.RemainingCopies left)</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Select Member</label>
+                <select name="memberId" required>
+                    <option value="">— Select a member —</option>
+                    @foreach (var m in Model.Members)
+                    {
+                        <option value="@m.MemberId">@m.Name</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="fa-solid fa-circle-arrow-right"></i> Issue Book
+            </button>
+        </form>
+    </div>
+
+    <!-- ── Return Book ─────────────────────────────────────────────────── -->
+    <div class="card form-card">
+        <h2><i class="fa-solid fa-book-circle-arrow-left" style="color:var(--secondary);margin-right:.5rem;"></i>Return Book</h2>
+        <form asp-action="Return" method="post">
+            @Html.AntiForgeryToken()
+            <div class="form-group">
+                <label>Select Active Issue</label>
+                <select name="transactionId" required>
+                    <option value="">— Select an issue to return —</option>
+                    @if (!Model.ActiveIssues.Any())
+                    {
+                        <option disabled>No active issues</option>
+                    }
+                    @foreach (var ai in Model.ActiveIssues)
+                    {
+                        <option value="@ai.TransactionId">@ai.BookTitle — issued to @ai.MemberName</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" class="btn btn-secondary w-100">
+                <i class="fa-solid fa-circle-arrow-left"></i> Return Book
+            </button>
+        </form>
+    </div>
+
+</div>

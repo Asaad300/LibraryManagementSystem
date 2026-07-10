@@ -1,0 +1,110 @@
+@model StudentDashboardViewModel
+@{
+    ViewData["Title"]      = "My Dashboard";
+    ViewData["ActivePage"] = "StudentDashboard";
+}
+
+<!-- Stats -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-book"></i></div>
+        <div class="stat-info"><h3>Total Books</h3><p>@Model.TotalBooks</p></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-book-open"></i></div>
+        <div class="stat-info"><h3>Currently Borrowed</h3><p>@Model.CurrentlyBorrowed</p></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-rotate-left"></i></div>
+        <div class="stat-info"><h3>Total Returned</h3><p>@Model.TotalReturned</p></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-receipt"></i></div>
+        <div class="stat-info">
+            <h3>Total Fines</h3>
+            <p style="color:@(Model.TotalFines > 0 ? "var(--danger)" : "inherit")">
+                PKR @Model.TotalFines.ToString("0.00")
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Currently Borrowed -->
+@if (Model.ActiveIssues.Any())
+{
+    <div class="recent-activity" style="margin-bottom:2rem;">
+        <h2>Currently Borrowed</h2>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Issue Date</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th>Fine</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.ActiveIssues)
+                    {
+                        bool overdue = r.DueDate.HasValue && r.DueDate.Value < DateTime.Now;
+                        <tr class="row-active">
+                            <td><strong>@r.BookTitle</strong></td>
+                            <td>@r.IssueDate.ToString("MMM d, yyyy")</td>
+                            <td style="color:@(overdue ? "var(--danger)" : "inherit"); font-weight:@(overdue ? "600" : "400")">
+                                @(r.DueDate.HasValue ? r.DueDate.Value.ToString("MMM d, yyyy") : "—")
+                                @if (overdue) { <span class="badge-overdue">OVERDUE</span> }
+                            </td>
+                            <td><span class="status-badge status-issued">Issued</span></td>
+                            <td class="@(r.LateFine > 0 ? "fine-cell" : "")">
+                                @(r.LateFine > 0 ? $"PKR {r.LateFine:0.00}" : "—")
+                            </td>
+                            <td>
+                                <form asp-action="Return" method="post"
+                                      onsubmit="return confirm('Return this book?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="transactionId" value="@r.TransactionId" />
+                                    <button type="submit" class="btn btn-sm btn-secondary">
+                                        <i class="fa-solid fa-rotate-left"></i> Return
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<!-- Recent Activity -->
+<div class="recent-activity">
+    <h2>Recent Activity</h2>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr><th>Book Title</th><th>Action</th><th>Date</th></tr>
+            </thead>
+            <tbody>
+                @if (!Model.RecentActivity.Any())
+                {
+                    <tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:2rem;">No activity yet.</td></tr>
+                }
+                @foreach (var t in Model.RecentActivity)
+                {
+                    <tr>
+                        <td>@t.BookTitle</td>
+                        <td>
+                            <span style="color:@(t.Action=="Issue"?"var(--primary)":"var(--secondary)");font-weight:600;">
+                                @t.Action.ToUpper()
+                            </span>
+                        </td>
+                        <td>@t.Date.ToString("MMM d, yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

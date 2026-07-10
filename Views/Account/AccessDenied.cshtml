@@ -1,0 +1,27 @@
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Access Denied";
+}
+<div style="text-align:center;padding:5rem 2rem;">
+    <i class="fa-solid fa-lock" style="font-size:4rem;color:var(--danger);margin-bottom:1.5rem;display:block;"></i>
+    <h2 style="font-size:1.8rem;margin-bottom:.75rem;">Access Denied</h2>
+    <p style="color:var(--text-muted);max-width:460px;margin:0 auto 2rem;">
+        You do not have permission to view this page.
+        This area is restricted to Administrators only.
+    </p>
+    @{
+        var role = Context.Session.GetString("MemberRole") ?? "";
+    }
+    @if (role == "Admin")
+    {
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+            <i class="fa-solid fa-house"></i> Back to Dashboard
+        </a>
+    }
+    else
+    {
+        <a asp-controller="Student" asp-action="Index" class="btn btn-primary">
+            <i class="fa-solid fa-house"></i> Back to Dashboard
+        </a>
+    }
+</div>

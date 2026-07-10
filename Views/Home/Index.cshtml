@@ -1,0 +1,90 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"]      = "Dashboard";
+    ViewData["ActivePage"] = "Dashboard";
+}
+
+<!-- ── Stats Grid ──────────────────────────────────────────────────────── -->
+<div class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-book"></i></div>
+        <div class="stat-info">
+            <h3>Total Books</h3>
+            <p>@Model.TotalBooks</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+        <div class="stat-info">
+            <h3>Total Members</h3>
+            <p>@Model.TotalMembers</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-book-open"></i></div>
+        <div class="stat-info">
+            <h3>Books Issued</h3>
+            <p>@Model.BooksIssued</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="color:var(--secondary);background:rgba(212,175,55,.12);">
+            <i class="fa-solid fa-bookmark"></i>
+        </div>
+        <div class="stat-info">
+            <h3>Available Books</h3>
+            <p>@Model.AvailableBooks</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="color:var(--danger);background:rgba(239,68,68,.12);">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div class="stat-info">
+            <h3>Overdue Books</h3>
+            <p style="color:@(Model.OverdueBooks > 0 ? "var(--danger)" : "inherit")">
+                @Model.OverdueBooks
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- ── Recent Transactions ─────────────────────────────────────────────── -->
+<div class="recent-activity">
+    <h2>Recent Transactions</h2>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Book Title</th>
+                    <th>Member</th>
+                    <th>Action</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.RecentTransactions.Any())
+                {
+                    <tr>
+                        <td colspan="4" style="text-align:center; color:var(--text-muted); padding:2rem;">
+                            No transactions yet.
+                        </td>
+                    </tr>
+                }
+                @foreach (var t in Model.RecentTransactions)
+                {
+                    <tr>
+                        <td><strong>@t.BookTitle</strong></td>
+                        <td>@t.MemberName</td>
+                        <td>
+                            <span class="status-badge @(t.Action == "Issue" ? "status-issued" : "status-returned")">
+                                @t.Action.ToUpper()
+                            </span>
+                        </td>
+                        <td>@t.Date.ToString("MMM d, yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

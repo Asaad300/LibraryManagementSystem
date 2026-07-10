@@ -1,0 +1,85 @@
+@model IEnumerable<ReservationViewModel>
+@{
+    ViewData["Title"]      = "Reservations";
+    ViewData["ActivePage"] = "Reservations";
+}
+
+<div class="view-header">
+    <h2>Pending Reservations</h2>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Book Title</th>
+                <th>Reserving Member</th>
+                <th>Reserved Date</th>
+                <th>Genre</th>
+                <th>Available Copies</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="7" style="text-align:center; color:var(--text-muted); padding:2rem;">
+                        No pending reservations.
+                    </td>
+                </tr>
+            }
+            @foreach (var r in Model)
+            {
+                bool isAvailable = r.RemainingCopies > 0;
+                <tr>
+                    <td><strong>@r.BookTitle</strong></td>
+                    <td>@r.MemberName</td>
+                    <td>@r.ReservedAt.ToString("MMM d, yyyy h:mm tt")</td>
+                    <td>@(r.Genre ?? "—")</td>
+                    <td>
+                        <strong style="color:@(isAvailable ? "var(--secondary)" : "var(--danger)")">
+                            @r.RemainingCopies
+                        </strong>
+                        @if (isAvailable)
+                        {
+                            <span class="status-badge" style="background-color:rgba(34,197,94,0.1); color:#16a34a; font-size:0.7rem; margin-left:0.5rem;">Available</span>
+                        }
+                    </td>
+                    <td>
+                        <span class="status-badge status-issued">@r.Status</span>
+                    </td>
+                    <td class="action-btns">
+                        @if (isAvailable)
+                        {
+                            <form asp-controller="Reservation" asp-action="Fulfil" method="post" style="display:inline;"
+                                  onsubmit="return confirm('Mark reservation for &quot;@r.BookTitle&quot; as fulfilled?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="reservationId" value="@r.ReservationId" />
+                                <button type="submit" class="btn btn-sm btn-secondary" title="Fulfil Reservation">
+                                    <i class="fa-solid fa-circle-check"></i> Fulfil
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <button class="btn btn-sm btn-secondary" disabled title="No copies available to fulfil." style="opacity:0.5; cursor:not-allowed;">
+                                <i class="fa-solid fa-circle-check"></i> Fulfil
+                            </button>
+                        }
+
+                        <form asp-controller="Reservation" asp-action="Cancel" method="post" style="display:inline;"
+                              onsubmit="return confirm('Cancel reservation for &quot;@r.BookTitle&quot;?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="reservationId" value="@r.ReservationId" />
+                            <button type="submit" class="btn btn-sm btn-delete" title="Cancel Reservation">
+                                <i class="fa-solid fa-circle-xmark"></i> Cancel
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
