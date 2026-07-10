@@ -1,6 +1,6 @@
 # UBIT Library Management System
 
-A web-based Library Management System built with ASP.NET Core MVC for the University of Business, Information & Technology (UBIT). It supports two distinct user roles — **Admin** and **Student** — each with their own dedicated dashboard and feature set.
+A web-based Library Management System built with ASP.NET Core MVC for the Umaer Basha Institute of Information Technology (UBIT). It supports two distinct user roles — **Admin** and **Student** — each with their own dedicated dashboard and feature set.
 
 ---
 
@@ -89,7 +89,7 @@ LibraryManagementSystem/
 
 Authorization is session-based. On login, the role is stored in the session (`MemberRole`).
 
-- Users whose name is **Kazim Hussain** are assigned the `Admin` role automatically.
+- Users whose name is **-----** are assigned the `Admin` role automatically.
 - All other registered users are assigned the `Student` role.
 - `[AdminOnly]` and `[StudentOnly]` action filter attributes guard each controller and redirect unauthorized access appropriately.
 
