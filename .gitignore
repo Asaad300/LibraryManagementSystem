@@ -46,8 +46,12 @@ desktop.ini
 logs/
 
 ## Secrets / environment overrides
+appsettings.json
 appsettings.*.json
-!appsettings.Development.json
+
+## Presentation files
+*.pptx
+*.ppt
 
 ## EF Core migrations backup
 *.bak
